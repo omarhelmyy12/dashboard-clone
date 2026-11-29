@@ -1,0 +1,29 @@
+{
+  "users": [
+    { "id": 2,  "name": "Administrator",         "login": "orgadmin@example.test",          "share": false, "active": true, "groups_id": [], "partner_id": false, "company_id": false, "company_ids": [] },
+    { "id": 41, "name": "Robin Vale",             "login": "robin.vale@example.test",       "share": false, "active": true, "groups_id": [], "partner_id": false, "company_id": false, "company_ids": [] },
+    { "id": 36, "name": "Nima Boyd",              "login": "nima.boyd@example.test",        "share": false, "active": true, "groups_id": [], "partner_id": false, "company_id": false, "company_ids": [] },
+    { "id": 46, "name": "Sasha Quill",            "login": "sasha.quill@example.test",      "share": false, "active": true, "groups_id": [], "partner_id": false, "company_id": false, "company_ids": [] },
+    { "id": 48, "name": "Jules Ander Roe",   "login": "jules.roe@example.test",   "share": false, "active": true, "groups_id": [], "partner_id": false, "company_id": false, "company_ids": [] },
+    { "id": 45, "name": "Tavi Renn",           "login": "tavi.renn@example.test",     "share": false, "active": true, "groups_id": [], "partner_id": false, "company_id": false, "company_ids": [] },
+    { "id": 50, "name": "Marlow Deene",         "login": "marlow.deene@example.test",   "share": false, "active": true, "groups_id": [], "partner_id": false, "company_id": false, "company_ids": [] }
+  ],
+  "projects": [
+    { "id": 77, "name": "Ov Bantry — VAT Return",   "user_id": [41, "Robin Vale"],           "partner_id": [104, "Ov Bantry"], "task_count": 1, "active": true, "company_id": false, "allow_milestones": true },
+    { "id": 76, "name": "Anchor — Bookkeeping",     "user_id": [41, "Robin Vale"],           "partner_id": [105, "Anchor"],    "task_count": 1, "active": true, "company_id": false, "allow_milestones": true },
+    { "id": 79, "name": "ZYRO — VAT Return",        "user_id": [36, "Nima Boyd"],            "partner_id": [106, "ZYRO"],      "task_count": 1, "active": true, "company_id": false, "allow_milestones": true },
+    { "id": 78, "name": "Brightway — Payroll",      "user_id": [36, "Nima Boyd"],            "partner_id": [107, "Brightway"], "task_count": 1, "active": true, "company_id": false, "allow_milestones": true },
+    { "id": 75, "name": "Corestone — Audit",        "user_id": [46, "Sasha Quill"],          "partner_id": [108, "Corestone"], "task_count": 1, "active": true, "company_id": false, "allow_milestones": true },
+    { "id": 74, "name": "Delmar — VAT Return",      "user_id": [46, "Sasha Quill"],          "partner_id": [109, "Delmar"],    "task_count": 1, "active": true, "company_id": false, "allow_milestones": true },
+    { "id": 73, "name": "Evergreen — Bookkeeping",  "user_id": [46, "Sasha Quill"],          "partner_id": [110, "Evergreen"], "task_count": 1, "active": true, "company_id": false, "allow_milestones": true }
+  ],
+  "tasks": [
+    { "id": 5001, "name": "VAT filing — Ov Bantry",     "project_id": [77, "Ov Bantry — VAT Return"],  "user_ids": [45], "state": "01_in_progress", "stage_id": [673, "Data & Documents Collection"], "date_deadline": "2026-07-19 00:00:00", "priority": "0" },
+    { "id": 5002, "name": "Bookkeeping — Anchor",       "project_id": [76, "Anchor — Bookkeeping"],    "user_ids": [50], "state": "01_in_progress", "stage_id": [673, "Data & Documents Collection"], "date_deadline": "2026-07-19 00:00:00", "priority": "0" },
+    { "id": 5003, "name": "VAT filing — ZYRO",          "project_id": [79, "ZYRO — VAT Return"],       "user_ids": [36], "state": "01_in_progress", "stage_id": [673, "Data & Documents Collection"], "date_deadline": "2026-07-19 00:00:00", "priority": "0" },
+    { "id": 5004, "name": "Payroll — Brightway",        "project_id": [78, "Brightway — Payroll"],     "user_ids": [48], "state": "01_in_progress", "stage_id": [673, "Data & Documents Collection"], "date_deadline": "2026-07-19 00:00:00", "priority": "0" },
+    { "id": 5005, "name": "Audit — Corestone",          "project_id": [75, "Corestone — Audit"],       "user_ids": [46], "state": "01_in_progress", "stage_id": [673, "Data & Documents Collection"], "date_deadline": "2026-07-19 00:00:00", "priority": "0" },
+    { "id": 5006, "name": "VAT filing — Delmar",        "project_id": [74, "Delmar — VAT Return"],     "user_ids": [46], "state": "01_in_progress", "stage_id": [673, "Data & Documents Collection"], "date_deadline": "2026-07-19 00:00:00", "priority": "0" },
+    { "id": 5007, "name": "Bookkeeping — Evergreen",    "project_id": [73, "Evergreen — Bookkeeping"], "user_ids": [46], "state": "01_in_progress", "stage_id": [673, "Data & Documents Collection"], "date_deadline": "2026-07-19 00:00:00", "priority": "0" }
+  ]
+}

@@ -1,0 +1,45 @@
+.env
+.env.local
+*.log
+node_modules/
+dist/
+
+# secrets & local
+.env.*
+!.env.example
+.claude/
+
+# working screenshots (root only; keep public/ assets)
+/*.png
+/*.err
+
+# transient runtime state (server rewrites these; keep runtime data out of VCS)
+server/data/*.json
+server/data/sessions/
+# Migration backups are VERBATIM store copies (passwordHash, live inviteToken). The glob above does
+# not cross into subdirectories, so without this line a DATA_DIR pointed at this checkout would make
+# every credential-bearing backup committable.
+server/data/backups/
+.graphify/
+.r1data.txt
+
+# R-23 / UID 1520 — the identity self-test writes a verbatim copy of the instrument source here.
+# Gitignored AND in the checker's SCOPE: ignoring alone would leave it invisible to the checker.
+docs/.r21-*.tmp.mjs
+
+# R-23b - scratch written by docs/deploy-gate-mutation.mjs and docs/deploy-gate-values.mjs. A matrix
+# run takes ~35 minutes, so an interrupted run is the normal case; the harness now sweeps these on
+# exit and on signal, but SIGKILL cannot be trapped. Ignored so a leftover is never offered for
+# staging in whichever working tree the run happened in.
+docs/.gate-mutant.sh
+docs/.gate-selftest-*.sh
+docs/.gate-digit-probe.sh
+docs/.harness-selftest-*.mjs
+
+# R-24 — scratch copies of the identity checker made by the scope-integrity matrix.
+docs/.r24-*
+
+# R-32 — base copy of server/index.js materialised by docs/r32-notification-persistence-matrix.mjs.
+# It lives inside server/ so __dirname, cwd and node_modules resolution match the real entry point.
+# Swept at startup and on exit; ignored so an interrupted run never offers it for staging.
+server/.r32-base-index.js

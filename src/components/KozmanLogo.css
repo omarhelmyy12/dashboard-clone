@@ -1,0 +1,36 @@
+.kozmanLogo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Ink plate framed in gold — keeps the gold wordmark legible on the light-mode
+     sidebar too. Uses the theme-independent brand ramp on purpose. */
+  background: linear-gradient(158deg, var(--brand-ink-700) 0%, var(--brand-ink-900) 100%);
+  border: 1px solid rgba(211, 173, 104, .38);
+  border-radius: 16px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .30), inset 0 1px 0 rgba(255, 255, 255, .06);
+  padding: 0.95rem 1.1rem;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  min-height: 5.4rem;
+}
+
+.kozmanLogo__image {
+  display: block;
+  width: 100%;
+  max-width: 12.5rem;
+  height: 3.6rem;
+  object-fit: contain;
+}
+
+.kozmanLogo--wordmark {
+  flex-direction: column;
+  color: #fff;
+  letter-spacing: .04em;
+  min-height: 5.4rem;
+}
+
+.kozmanLogo--fallback strong { color: var(--text-primary, #f6e2b6); }
+
+.kozmanLogo--wordmark strong { font-size: 1.35rem; }
+.kozmanLogo--wordmark span { color: rgba(255,255,255,.72); font-size: .68rem; text-transform: uppercase; }

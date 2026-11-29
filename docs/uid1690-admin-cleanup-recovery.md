@@ -1,0 +1,5 @@
+# UID 1690 controlled-artifact cleanup recovery plan
+
+The cleanup route is restricted to `roleKey === "admin"`, accepts only exact positive integer IDs, rejects wildcards and batches larger than 50 notifications, and requires a dry-run preview followed by `confirm: true` plus a server-issued, single-use preview token. The token is bound to the Administrator identity, exact IDs, the current artifact-state hash, and a short expiry. Engagement deletion is additionally limited to orphaned rows with both `clientId` and `projectId` unset; notifications must carry the explicit UID-1690 test marker. It never calls Odoo.
+
+Before a live cleanup, capture the dry-run response and a complete backup of the affected JSON stores using the normal deployment backup procedure. If a deletion or verification fails, stop, preserve the audit log and response evidence, and restore the backup through the normal Administrator/deployment recovery procedure. Never use a wildcard or edit the JSON stores directly. The route is not to be used against production until independently audited and approved.

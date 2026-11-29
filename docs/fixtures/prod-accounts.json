@@ -1,0 +1,9 @@
+[
+  { "name": "Administrator", "email": "orgadmin@example.test", "roleKey": "admin" },
+  { "name": "Robin Vale", "email": "robin.vale@example.test", "roleKey": "manager" },
+  { "name": "Nima Boyd", "email": "nima.boyd@example.test", "roleKey": "manager" },
+  { "name": "Sasha Quill", "email": "sasha.quill@example.test", "roleKey": "manager" },
+  { "name": "Jules Ander Roe", "email": "jules.roe@example.test", "roleKey": "senior" },
+  { "name": "Tavi Renn", "email": "tavi.renn@example.test", "roleKey": "employee" },
+  { "name": "Marlow Deene", "email": "marlow.deene@example.test", "roleKey": "employee" }
+]

@@ -1,0 +1,318 @@
+[
+  {
+    "key": "admin",
+    "label": "Administrator",
+    "rank": 0,
+    "allowedPages": [
+      "dashboard",
+      "crm",
+      "activity",
+      "lost",
+      "projects",
+      "insights",
+      "email",
+      "ai",
+      "portal",
+      "org",
+      "settings"
+    ],
+    "actions": [
+      "useEmailActions",
+      "customizeKpis",
+      "createEngagement",
+      "assignEmployees",
+      "completeOwnTask",
+      "approveTaskCompletion",
+      "addLead",
+      "manageMembers",
+      "manageClientContacts",
+      "manageRoles",
+      "manageIntegrations",
+      "runFirmWideJobs"
+    ],
+    "reviewer": true,
+    "canAssign": true,
+    "locked": true,
+    "protected": true,
+    "isCustom": false
+  },
+  {
+    "key": "ceo",
+    "label": "CEO",
+    "rank": 1,
+    "allowedPages": [
+      "dashboard",
+      "crm",
+      "activity",
+      "lost",
+      "projects",
+      "insights",
+      "email",
+      "ai",
+      "portal",
+      "org",
+      "settings"
+    ],
+    "actions": [
+      "useEmailActions",
+      "customizeKpis",
+      "createEngagement",
+      "assignEmployees",
+      "completeOwnTask",
+      "approveTaskCompletion",
+      "addLead",
+      "manageMembers",
+      "manageClientContacts",
+      "manageRoles",
+      "manageIntegrations",
+      "runFirmWideJobs"
+    ],
+    "reviewer": true,
+    "canAssign": true,
+    "locked": true,
+    "protected": true,
+    "isCustom": false
+  },
+  {
+    "key": "coo",
+    "label": "COO",
+    "rank": 1,
+    "allowedPages": [
+      "dashboard",
+      "crm",
+      "activity",
+      "lost",
+      "projects",
+      "insights",
+      "email",
+      "ai",
+      "org",
+      "settings"
+    ],
+    "actions": [
+      "useEmailActions",
+      "customizeKpis",
+      "createEngagement",
+      "assignEmployees",
+      "addLead",
+      "manageRoles",
+      "approveTaskCompletion",
+      "manageMembers",
+      "manageClientContacts",
+      "runFirmWideJobs"
+    ],
+    "reviewer": true,
+    "canAssign": true,
+    "locked": false,
+    "protected": true,
+    "isCustom": false
+  },
+  {
+    "key": "cfo",
+    "label": "CFO",
+    "rank": 1,
+    "allowedPages": [
+      "dashboard",
+      "crm",
+      "activity",
+      "lost",
+      "insights",
+      "ai",
+      "org",
+      "settings"
+    ],
+    "actions": [
+      "customizeKpis",
+      "manageMembers",
+      "manageClientContacts"
+    ],
+    "reviewer": true,
+    "canAssign": false,
+    "locked": false,
+    "protected": true,
+    "isCustom": false
+  },
+  {
+    "key": "hr_head",
+    "label": "Head of HR",
+    "rank": 1,
+    "allowedPages": [
+      "dashboard",
+      "crm",
+      "activity",
+      "lost",
+      "projects",
+      "insights",
+      "email",
+      "ai",
+      "org",
+      "settings"
+    ],
+    "actions": [
+      "useEmailActions",
+      "customizeKpis",
+      "createEngagement",
+      "addLead",
+      "manageRoles",
+      "approveTaskCompletion",
+      "manageMembers",
+      "manageClientContacts",
+      "runFirmWideJobs"
+    ],
+    "reviewer": true,
+    "canAssign": false,
+    "locked": false,
+    "protected": true,
+    "isCustom": false
+  },
+  {
+    "key": "manager",
+    "label": "Manager",
+    "rank": 2,
+    "allowedPages": [
+      "dashboard",
+      "projects",
+      "insights",
+      "email",
+      "org",
+      "lost"
+    ],
+    "actions": [
+      "useEmailActions",
+      "createEngagement",
+      "assignEmployees",
+      "completeOwnTask",
+      "addLead",
+      "approveTaskCompletion",
+      "manageClientContacts",
+      "runFirmWideJobs"
+    ],
+    "reviewer": true,
+    "canAssign": true,
+    "locked": false,
+    "protected": true,
+    "isCustom": false
+  },
+  {
+    "key": "operations",
+    "label": "Operations",
+    "rank": 1,
+    "allowedPages": [
+      "dashboard",
+      "crm",
+      "activity",
+      "lost",
+      "projects",
+      "insights",
+      "org"
+    ],
+    "actions": [
+      "addLead",
+      "manageMembers",
+      "manageClientContacts"
+    ],
+    "reviewer": false,
+    "canAssign": false,
+    "locked": false,
+    "protected": true,
+    "isCustom": false
+  },
+  {
+    "key": "employee",
+    "label": "Employee",
+    "rank": 4,
+    "allowedPages": [
+      "dashboard",
+      "projects",
+      "org"
+    ],
+    "actions": [
+      "completeOwnTask"
+    ],
+    "reviewer": false,
+    "canAssign": false,
+    "locked": false,
+    "protected": true,
+    "isCustom": false
+  },
+  {
+    "key": "odoo_user",
+    "label": "Staff (ERP)",
+    "rank": 4,
+    "allowedPages": [
+      "dashboard",
+      "projects",
+      "ai",
+      "org"
+    ],
+    "actions": [
+      "completeOwnTask"
+    ],
+    "reviewer": false,
+    "canAssign": false,
+    "locked": false,
+    "protected": true,
+    "isCustom": false
+  },
+  {
+    "key": "auditor",
+    "label": "Auditor",
+    "rank": 4,
+    "allowedPages": [
+      "dashboard",
+      "projects"
+    ],
+    "actions": null,
+    "reviewer": false,
+    "canAssign": false,
+    "locked": false,
+    "protected": true,
+    "isCustom": false
+  },
+  {
+    "key": "hr",
+    "label": "HR",
+    "rank": 4,
+    "allowedPages": [
+      "dashboard"
+    ],
+    "actions": [],
+    "reviewer": false,
+    "canAssign": false,
+    "locked": false,
+    "protected": true,
+    "isCustom": false
+  },
+  {
+    "key": "client",
+    "label": "Client",
+    "rank": 5,
+    "allowedPages": [
+      "portal"
+    ],
+    "actions": [],
+    "reviewer": false,
+    "canAssign": false,
+    "locked": false,
+    "protected": true,
+    "isCustom": false
+  },
+  {
+    "key": "senior",
+    "label": "Senior Associate",
+    "rank": 3,
+    "allowedPages": [
+      "dashboard",
+      "projects",
+      "org"
+    ],
+    "actions": [
+      "completeOwnTask"
+    ],
+    "reviewer": false,
+    "canAssign": false,
+    "locked": false,
+    "protected": true,
+    "isCustom": false
+  }
+]

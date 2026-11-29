@@ -1,0 +1,214 @@
+[
+  {
+    "key": "applyEdit @L43:7 | drop right operand: \"typeof anchor !== \\\"string\\\" || anchor === \\\"\\\"\" -> \"typeof anchor !== \\\"string\\\"\"",
+    "reason": "an empty anchor is refused by the duplicate check anyway: \"\" occurs at every position, so text.indexOf(\"\", at + 1) >= 0 for every text. (Graded by EMPTY-ANCHOR.) The clause only gives the refusal its clearer reason."
+  },
+  {
+    "key": "applyEdit @L43:37 | rel ===-><: \"anchor === \\\"\\\"\" -> \"anchor < \\\"\\\"\"",
+    "reason": "an empty anchor is refused by the duplicate check anyway: \"\" occurs at every position, so text.indexOf(\"\", at + 1) >= 0 for every text. (Graded by EMPTY-ANCHOR.) The clause only gives the refusal its clearer reason."
+  },
+  {
+    "key": "applyEdit @L43:37 | rel ===-><=: \"anchor === \\\"\\\"\" -> \"anchor <= \\\"\\\"\"",
+    "reason": "`anchor <= \"\"` equals `anchor === \"\"` for strings, because \"\" is the least string. (Also covered by the duplicate check.)"
+  },
+  {
+    "key": "applyEdit @L43:37 | cond->false: \"anchor === \\\"\\\"\" -> \"false\"",
+    "reason": "an empty anchor is refused by the duplicate check anyway: \"\" occurs at every position, so text.indexOf(\"\", at + 1) >= 0 for every text. (Graded by EMPTY-ANCHOR.) The clause only gives the refusal its clearer reason."
+  },
+  {
+    "key": "applyEdit @L43:37 | === -> prefix: \"anchor === \\\"\\\"\" -> \"String(\\\"\\\").startsWith(anchor)\"",
+    "reason": "an empty anchor is refused by the duplicate check anyway: \"\" occurs at every position, so text.indexOf(\"\", at + 1) >= 0 for every text. (Graded by EMPTY-ANCHOR.) The clause only gives the refusal its clearer reason."
+  },
+  {
+    "key": "applyEdit @L43:37 | === -> suffix: \"anchor === \\\"\\\"\" -> \"String(\\\"\\\").endsWith(anchor)\"",
+    "reason": "an empty anchor is refused by the duplicate check anyway: \"\" occurs at every position, so text.indexOf(\"\", at + 1) >= 0 for every text. (Graded by EMPTY-ANCHOR.) The clause only gives the refusal its clearer reason."
+  },
+  {
+    "key": "applyEdit @L52:7 | rel >=->>: \"text.indexOf(anchor, at + 1) >= 0\" -> \"text.indexOf(anchor, at + 1) > 0\"",
+    "reason": "a second occurrence is searched from at + 1 >= 1, so indexOf returns -1 or a value >= 1. `> 0` and `>= 0` agree on both."
+  },
+  {
+    "key": "applyEdit @L52:39 | num+1: \"0\" -> \"1\"",
+    "reason": "the `>= 0` on the second-occurrence search becomes `>= 1`. The search starts at at + 1 >= 1, so a found index is always >= 1."
+  },
+  {
+    "key": "lineProof @L62:33 | rel <-><=: \"i < at\" -> \"i <= at\"",
+    "reason": "`i <= at` also inspects original[at], the anchor's first character. Anchors contain no line feed (graded by ANCHOR-LF), so it never counts a line."
+  },
+  {
+    "key": "lineProof @L62:53 | === -> prefix: \"original[i] === \\\"\\\\n\\\"\" -> \"String(\\\"\\\\n\\\").startsWith(original[i])\"",
+    "reason": "original[i] is exactly one character, and \"\\n\".startsWith(c) / .endsWith(c) is true for a one-character c only when c is \"\\n\"."
+  },
+  {
+    "key": "lineProof @L62:53 | === -> suffix: \"original[i] === \\\"\\\\n\\\"\" -> \"String(\\\"\\\\n\\\").endsWith(original[i])\"",
+    "reason": "original[i] is exactly one character, and \"\\n\".startsWith(c) / .endsWith(c) is true for a one-character c only when c is \"\\n\"."
+  },
+  {
+    "key": "lineProof @L62:53 | === -> extends: \"original[i] === \\\"\\\\n\\\"\" -> \"String(original[i]).startsWith(\\\"\\\\n\\\")\"",
+    "reason": "original[i] is exactly one character, so c.startsWith(\"\\n\"), c.endsWith(\"\\n\") and c.includes(\"\\n\") are each true only when c is \"\\n\"."
+  },
+  {
+    "key": "lineProof @L62:53 | === -> extends before: \"original[i] === \\\"\\\\n\\\"\" -> \"String(original[i]).endsWith(\\\"\\\\n\\\")\"",
+    "reason": "original[i] is exactly one character, so c.startsWith(\"\\n\"), c.endsWith(\"\\n\") and c.includes(\"\\n\") are each true only when c is \"\\n\"."
+  },
+  {
+    "key": "lineProof @L62:53 | === -> contains: \"original[i] === \\\"\\\\n\\\"\" -> \"String(original[i]).includes(\\\"\\\\n\\\")\"",
+    "reason": "original[i] is exactly one character, so c.startsWith(\"\\n\"), c.endsWith(\"\\n\") and c.includes(\"\\n\") are each true only when c is \"\\n\"."
+  },
+  {
+    "key": "lineProof @L62:53 | id original->mutated: \"original\" -> \"mutated\"",
+    "reason": "the line-count loop runs over i < at, and there mutated[i] === original[i]: the text before the edit is identical."
+  },
+  {
+    "key": "lineProof @L63:44 | drop arith right: \"at - 1\" -> \"at\"",
+    "reason": "lastIndexOf(\"\\n\", at) differs from lastIndexOf(\"\\n\", at - 1) only if original[at] is a line feed. It is the anchor's first character, which never is."
+  },
+  {
+    "key": "lineProof @L63:49 | num-1: \"1\" -> \"0\"",
+    "reason": "`at - 0` is `at`; the same argument as the `at` mutant on this line."
+  },
+  {
+    "key": "lineProof @L64:44 | id at->start: \"at\" -> \"start\"",
+    "reason": "indexOf(\"\\n\", start) and indexOf(\"\\n\", at) find the same line feed: start is the line's start, so no line feed lies in [start, at)."
+  },
+  {
+    "key": "lineProof @L64:88 | id start->at: \"start\" -> \"at\"",
+    "reason": "mutated has no line feed in [start, at) (the text before the edit is unchanged, and within the line), so indexOf from `at` finds the same one."
+  },
+  {
+    "key": "lineProof @L65:48 | rel <-><=: \"endBefore < 0\" -> \"endBefore <= 0\"",
+    "reason": "endBefore is indexOf(\"\\n\", at) with at >= 0. It could be 0 only if at = 0 and original[0] were a line feed, but original[at] is the anchor's first character."
+  },
+  {
+    "key": "lineProof @L65:48 | id endBefore->endAfter: \"endBefore\" -> \"endAfter\"",
+    "reason": "endAfter < 0 exactly when endBefore < 0. The edited line is the last line in both texts or in neither: the replacement has no line feed, and the text after the anchor is unchanged."
+  },
+  {
+    "key": "lineProof @L65:60 | num+1: \"0\" -> \"1\"",
+    "reason": "`endBefore < 1` differs from `< 0` only at endBefore = 0, which cannot occur (see the `<=` mutant at this site)."
+  },
+  {
+    "key": "lineProof @L65:73 | prop length->line: \"length\" -> \"line\"",
+    "reason": "reached only when the edited line is the last one (no line feed after it). There, slice(start, undefined) and slice(start, text.length) both run to the end of the text."
+  },
+  {
+    "key": "lineProof @L65:122 | id endAfter->endBefore: \"endAfter\" -> \"endBefore\"",
+    "reason": "endBefore < 0 exactly when endAfter < 0 (see the mirror mutant)."
+  },
+  {
+    "key": "lineProof @L65:145 | prop length->line: \"length\" -> \"line\"",
+    "reason": "reached only when the edited line is the last one (no line feed after it). There, slice(start, undefined) and slice(start, text.length) both run to the end of the text."
+  },
+  {
+    "key": "proofShowsEdit @L74:41 | rel <-><=: \"i < a.length\" -> \"i <= a.length\"",
+    "reason": "the lengths were already checked equal, so index a.length is undefined in both arrays and never differs."
+  },
+  {
+    "key": "proofShowsEdit @L74:41 | rel <->!==: \"i < a.length\" -> \"i !== a.length\"",
+    "reason": "for i counting up from 0 by 1, `i !== a.length` stops exactly where `i < a.length` does."
+  },
+  {
+    "key": "proofShowsEdit @L74:45 | id a->b: \"a\" -> \"b\"",
+    "reason": "b.length === a.length here: unequal lengths were refused one line above (graded by CHECK-LINE-COUNT and CHECK-LINE-COUNT-FEWER)."
+  },
+  {
+    "key": "proofShowsEdit @L75:7 | rel !==->>: \"differing.length !== 1\" -> \"differing.length > 1\"",
+    "reason": "with no differing line, i is undefined and `proof.line === i + 1` compares with NaN, so the proof is still refused (CHECK-NO-CHANGE)."
+  },
+  {
+    "key": "judge @L294:120 | drop right operand: \"r.failed.join(\\\",\\\") || \\\"(none)\\\"\" -> \"r.failed.join(\\\",\\\")\"",
+    "reason": "display text only: this is the problem's `detail` template string, which nothing compares. The verdict (the problem's kind, and ok) is unchanged."
+  },
+  {
+    "key": "judge @L294:120 | drop left operand: \"r.failed.join(\\\",\\\") || \\\"(none)\\\"\" -> \"\\\"(none)\\\"\"",
+    "reason": "display text only: this is the problem's `detail` template string, which nothing compares. The verdict (the problem's kind, and ok) is unchanged."
+  },
+  {
+    "key": "judge @L294:120 | flip logical: \"r.failed.join(\\\",\\\") || \\\"(none)\\\"\" -> \"r.failed.join(\\\",\\\") && \\\"(none)\\\"\"",
+    "reason": "display text only: this is the problem's `detail` template string, which nothing compares. The verdict (the problem's kind, and ok) is unchanged."
+  },
+  {
+    "key": "judge @L294:122 | prop failed->predicted: \"failed\" -> \"predicted\"",
+    "reason": "display text only: this is the problem's `detail` template string, which nothing compares. The verdict (the problem's kind, and ok) is unchanged."
+  },
+  {
+    "key": "judge @L294:165 | drop right operand: \"r.predicted.join(\\\",\\\") || \\\"(none)\\\"\" -> \"r.predicted.join(\\\",\\\")\"",
+    "reason": "display text only: this is the problem's `detail` template string, which nothing compares. The verdict (the problem's kind, and ok) is unchanged."
+  },
+  {
+    "key": "judge @L294:165 | drop left operand: \"r.predicted.join(\\\",\\\") || \\\"(none)\\\"\" -> \"\\\"(none)\\\"\"",
+    "reason": "display text only: this is the problem's `detail` template string, which nothing compares. The verdict (the problem's kind, and ok) is unchanged."
+  },
+  {
+    "key": "judge @L294:165 | flip logical: \"r.predicted.join(\\\",\\\") || \\\"(none)\\\"\" -> \"r.predicted.join(\\\",\\\") && \\\"(none)\\\"\"",
+    "reason": "display text only: this is the problem's `detail` template string, which nothing compares. The verdict (the problem's kind, and ok) is unchanged."
+  },
+  {
+    "key": "judge @L294:167 | prop predicted->failed: \"predicted\" -> \"failed\"",
+    "reason": "display text only: this is the problem's `detail` template string, which nothing compares. The verdict (the problem's kind, and ok) is unchanged."
+  },
+  {
+    "key": "judge @L295:167 | prop predicted->failed: \"predicted\" -> \"failed\"",
+    "reason": "display text only: this is the problem's `detail` template string, which nothing compares. The verdict (the problem's kind, and ok) is unchanged."
+  },
+  {
+    "key": "selfTestProof @L332:142 | drop right operand: \"r.failed.join(\\\",\\\") || \\\"(none)\\\"\" -> \"r.failed.join(\\\",\\\")\"",
+    "reason": "display text only: this is the problem's `detail` template string, which nothing compares. The verdict (the problem's kind, and ok) is unchanged."
+  },
+  {
+    "key": "selfTestProof @L332:142 | drop left operand: \"r.failed.join(\\\",\\\") || \\\"(none)\\\"\" -> \"\\\"(none)\\\"\"",
+    "reason": "display text only: this is the problem's `detail` template string, which nothing compares. The verdict (the problem's kind, and ok) is unchanged."
+  },
+  {
+    "key": "selfTestProof @L332:142 | flip logical: \"r.failed.join(\\\",\\\") || \\\"(none)\\\"\" -> \"r.failed.join(\\\",\\\") && \\\"(none)\\\"\"",
+    "reason": "display text only: this is the problem's `detail` template string, which nothing compares. The verdict (the problem's kind, and ok) is unchanged."
+  },
+  {
+    "key": "selfTestProof @L332:144 | prop failed->predicted: \"failed\" -> \"predicted\"",
+    "reason": "display text only: this is the problem's `detail` template string, which nothing compares. The verdict (the problem's kind, and ok) is unchanged."
+  },
+  {
+    "key": "selfTestProof @L332:187 | drop right operand: \"r.predicted.join(\\\",\\\") || \\\"(none)\\\"\" -> \"r.predicted.join(\\\",\\\")\"",
+    "reason": "display text only: this is the problem's `detail` template string, which nothing compares. The verdict (the problem's kind, and ok) is unchanged."
+  },
+  {
+    "key": "selfTestProof @L332:187 | drop left operand: \"r.predicted.join(\\\",\\\") || \\\"(none)\\\"\" -> \"\\\"(none)\\\"\"",
+    "reason": "display text only: this is the problem's `detail` template string, which nothing compares. The verdict (the problem's kind, and ok) is unchanged."
+  },
+  {
+    "key": "selfTestProof @L332:187 | flip logical: \"r.predicted.join(\\\",\\\") || \\\"(none)\\\"\" -> \"r.predicted.join(\\\",\\\") && \\\"(none)\\\"\"",
+    "reason": "display text only: this is the problem's `detail` template string, which nothing compares. The verdict (the problem's kind, and ok) is unchanged."
+  },
+  {
+    "key": "selfTestProof @L332:189 | prop predicted->failed: \"predicted\" -> \"failed\"",
+    "reason": "display text only: this is the problem's `detail` template string, which nothing compares. The verdict (the problem's kind, and ok) is unchanged."
+  },
+  {
+    "key": "selfTestProof @L334:16 | rel ===-><=: \"problems.length === 0\" -> \"problems.length <= 0\"",
+    "reason": "an array length is never negative, so `<= 0` is `=== 0`."
+  },
+  {
+    "key": "selfTestProof @L334:16 | === -> prefix: \"problems.length === 0\" -> \"String(0).startsWith(problems.length)\"",
+    "reason": "String(0) is \"0\", and \"0\".startsWith(n) / .endsWith(n) for a number n (coerced to a string) is true only when n is 0."
+  },
+  {
+    "key": "selfTestProof @L334:16 | === -> suffix: \"problems.length === 0\" -> \"String(0).endsWith(problems.length)\"",
+    "reason": "String(0) is \"0\", and \"0\".startsWith(n) / .endsWith(n) for a number n (coerced to a string) is true only when n is 0."
+  },
+  {
+    "key": "selfTestProof @L334:16 | === -> trimEnd: \"problems.length === 0\" -> \"String(problems.length).trimEnd() === String(0).trimEnd()\"",
+    "reason": "a number's string has no trailing whitespace, so this is String(n) === \"0\", i.e. n === 0."
+  },
+  {
+    "key": "selfTestProof @L334:16 | === -> extends: \"problems.length === 0\" -> \"String(problems.length).startsWith(0)\"",
+    "reason": "String(n).startsWith(\"0\") is true only for n = 0: no positive integer's decimal form starts with 0. (endsWith and includes are NOT equivalent, since 10 ends with 0; the sweep's ten-problems injection kills both.)"
+  },
+  {
+    "key": "selfTestProof @L334:94 | prop length->line: \"length\" -> \"line\"",
+    "reason": "the counts `cases` and `metaCases` are only printed in the summary line; no verdict reads them."
+  },
+  {
+    "key": "selfTestProof @L334:124 | prop length->line: \"length\" -> \"line\"",
+    "reason": "the counts `cases` and `metaCases` are only printed in the summary line; no verdict reads them."
+  }
+]

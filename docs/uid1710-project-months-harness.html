@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UID 1710 Project month sections</title>
+    <link rel="stylesheet" href="/src/index.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="projects-root"></div>
+    <script type="module">
+      import React, { useEffect, useRef, useState } from "react";
+      import { createRoot } from "react-dom/client";
+      import ProjectMonthSections, { buildProjectMonthSections } from "/src/components/ProjectMonthSections.jsx";
+      import ProjectsView from "/src/components/views/ProjectsView.jsx";
+      import { ActionsContext } from "/src/context/ActionsContext.js";
+
+      const fixtureUrl = new URL(location.href).searchParams.get("fixture");
+      function Harness() {
+        const [scope, setScope] = useState("alpha");
+        const [data, setData] = useState({ milestones: [], tasks: [] });
+        const [loading, setLoading] = useState(true);
+        const requestId = useRef(0);
+        const load = async (nextScope) => {
+          const id = ++requestId.current;
+          setScope(nextScope); setLoading(true);
+          const response = await fetch(`${fixtureUrl}?scope=${encodeURIComponent(nextScope)}`);
+          const payload = await response.json();
+          if (id !== requestId.current) return;
+          setData(payload); setLoading(false);
+        };
+        useEffect(() => { load("alpha"); }, []);
+        const sections = buildProjectMonthSections(900, data.milestones, data.tasks);
+        return React.createElement("main", { className: "projects-page" },
+          React.createElement("nav", { className: "uid1710-scopes" },
+            ["alpha", "empty", "stale"].map((name) => React.createElement("button", { key: name, type: "button", "data-scope": name, className: scope === name ? "active" : "", onClick: () => load(name) }, name))),
+          React.createElement("div", { "data-loading": loading ? "true" : "false", "data-active-scope": scope },
+            !loading && !sections.length
+              ? React.createElement("p", { className: "email-empty", "data-genuine-empty": "true" }, "No milestones or tasks in this scope.")
+              : React.createElement(ProjectMonthSections, {
+                  projectId: 900, milestones: data.milestones, tasks: data.tasks,
+                  isTaskActive: (task) => task.status !== "completed",
+                  renderTask: (task) => React.createElement("span", { key: task.id, className: "uid1710-task", "data-task-id": task.id }, task.name),
+                  renderStageGroups: (tasks, renderTask) => React.createElement("div", { className: "uid1710-task-list" }, tasks.map(renderTask)),
+                })));
+      }
+      createRoot(document.getElementById("root")).render(React.createElement(Harness));
+
+      const collisionProjects = [
+        { id: 900, name: "Same-name project", client: "Collision Client", service: "Service 900", progress: 0, userId: 0 },
+        { id: 901, name: "Same-name project", client: "Collision Client", service: "Service 901", progress: 0, userId: 0 },
+      ];
+      const collisionTasks = [
+        { id: 9001, name: "Project 900 task", projectId: 900, project: "Same-name project", milestoneId: 90, milestone: "Sep 2026 — Monthly Closing", stage: "Work", status: "open", assignees: [] },
+        { id: 9011, name: "Project 901 task", projectId: 901, project: "Same-name project", milestoneId: 91, milestone: "Sep 2026 — Monthly Closing", stage: "Work", status: "open", assignees: [] },
+        { id: 9991, name: "Ambiguous legacy task", project: "Same-name project", milestone: "Sep 2026 — Monthly Closing", stage: "Work", status: "open", assignees: [] },
+        { id: 9002, name: "Ambiguous legacy milestone task", projectId: 900, project: "Same-name project", milestone: "Oct 2026 — Monthly Closing", stage: "Work", status: "open", assignees: [] },
+        { id: 9003, name: "Unique legacy milestone task", projectId: 900, project: "Same-name project", milestone: "Nov 2026 — Monthly Closing", stage: "Work", status: "open", assignees: [] },
+      ];
+      const actions = {
+        approveTaskCompletion() {}, rejectTaskCompletion() {}, approveAllPending() {}, runBulkComplete() {},
+        saveTeamAssignments() {}, setProjectOwner() {}, loadNamedTemplates() {}, loadOdooData() {},
+        odooUserFor() { return null; }, isPendingApproval() { return false; }, canApproveTaskId() { return false; },
+        clientNameOf(project) { return project.client; }, serviceNameOf(project) { return project.service; },
+        isActiveOdooTask(task) { return task.status !== "completed"; },
+        renderStageGroups(tasks, renderTask) { return React.createElement("div", { className: "uid1710-real-project-task-list" }, tasks.map(renderTask)); },
+      };
+      function CollisionHarness() {
+        const [tab, setTab] = useState(0);
+        return React.createElement("div", { "data-real-projects-view": "true" },
+          React.createElement(ActionsContext.Provider, { value: actions }, React.createElement(ProjectsView, {
+            projectsWithTasks: collisionProjects, editedOdooTasks: collisionTasks,
+            odooData: { users: [], milestones: [
+              { id: 90, projectId: 900, name: "Sep 2026 — Monthly Closing", sequence: 0 },
+              { id: 91, projectId: 901, name: "Sep 2026 — Monthly Closing", sequence: 0 },
+              { id: 1901, projectId: 900, name: "Oct 2026 — Monthly Closing", sequence: 10 },
+              { id: 1902, projectId: 900, name: "Oct 2026 — Monthly Closing", sequence: 11 },
+              { id: 1903, projectId: 900, name: "Nov 2026 — Monthly Closing", sequence: 20 },
+            ] }, odooError: "", odooLoading: false, namedTemplates: [], pendingApprovals: [],
+            tplModal: null, setTplModal() {}, clientSearch: "", setClientSearch() {},
+            selectedClientName: "Collision Client", setSelectedClientName() {},
+            projectServiceTab: tab, setProjectServiceTab: setTab,
+            teamAssignDraft: {}, setTeamAssignDraft() {}, teamAssignBusy: false,
+            bulkSel: new Set(), setBulkSel() {}, bulkBusy: false, setSelectedTask(task) { window.__uid1710SelectedTask = task.id; },
+            canAdminEditTasks: false, canApproveCompletion: false, canAssignEmployees: false, canCompleteTasks: false,
+            currentUserName: "Fixture", currentUserOdooId: 0, currentUserRoleKey: "employee",
+          })));
+      }
+      createRoot(document.getElementById("projects-root")).render(React.createElement(CollisionHarness));
+    </script>
+  </body>
+</html>
