@@ -13,11 +13,16 @@ import {
   FlaskConical,
   LayoutDashboard,
   LayoutGrid,
+  LogOut,
   Mail,
   MessageSquare,
   Moon,
   Network,
+  PanelLeftClose,
+  PanelLeftOpen,
   Paperclip,
+  RefreshCw,
+  Search,
   Settings,
   Sun,
   Trash2,
@@ -174,7 +179,7 @@ function clientIdsForUser(user) {
 // Enterprise roles registry — module-level mirror of the server roles.json, set by the App when roles load.
 // canAccessPage / canPerform consult it first so configured privileges gate the whole app live.
 
-function App({ authAccount = null, onLogout = () => {} }) {
+function App({ authAccount = null, onLogout = () => {}, justSignedIn = false }) {
   const [currentUserId, setCurrentUserId] = useState(() => window.localStorage.getItem(STORAGE_KEYS.currentDemoUser) || "");
   // ── LOCAL-DEV-ONLY persona switcher ─────────────────────────────────────────────────────────
   // It exists because once you sign in, authAccount pins your role to your Odoo job title, bypassing
@@ -213,6 +218,18 @@ function App({ authAccount = null, onLogout = () => {} }) {
   const [lastUpdated, setLastUpdated] = useState({ dashboard: null, tickets: null, ai: null });
   const [activePage, setActivePage] = useState("dashboard");
   const [appMenuOpen, setAppMenuOpen] = useState(false); // app-switcher grid popover
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try { return window.localStorage.getItem("kz-sidebar-collapsed") === "1"; } catch { return false; }
+  });
+  const toggleSidebar = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try { window.localStorage.setItem("kz-sidebar-collapsed", next ? "1" : "0"); } catch { /* ignore */ }
+      return next;
+    });
+  };
+  const [globalSearch, setGlobalSearch] = useState("");
+  const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
   // chatInput / chatBusy are App-owned and passed to AiView as props. They are read only by the ai
   // view, but usage locality is not lifetime locality: App never unmounts and AiView is mounted as
   // {activePage === "ai" && ...}, so owning them there reset a half-typed question on every revisit.
@@ -1097,6 +1114,7 @@ const coContacts = useMemo(() => companyOdooData.contacts, [companyOdooData]);
       if (tplModal) return setTplModal(null);
       if (dashDrill) return setDashDrill(null);
       if (dashPicker) return setDashPicker(false);
+      if (globalSearchOpen) return setGlobalSearchOpen(false);
       if (notifOpen) return setNotifOpen(false);
       if (selectedEmail) return setSelectedEmail(null);
       if (taskExpanded) return setTaskExpanded(false);
@@ -1106,7 +1124,7 @@ const coContacts = useMemo(() => companyOdooData.contacts, [companyOdooData]);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [notifOpen, selectedEmail, selectedTask, taskExpanded, insightsEmpOpen, inviteModal, dashPicker, dashDrill, tplModal, memberModal, roleModal]);
+  }, [notifOpen, globalSearchOpen, selectedEmail, selectedTask, taskExpanded, insightsEmpOpen, inviteModal, dashPicker, dashDrill, tplModal, memberModal, roleModal]);
   // Reset the task panel view when a different task is opened (or it closes).
   useEffect(() => { setTaskTab("activity"); setTaskExpanded(false); setTaskUpdateDraft(""); }, [selectedTask?.id]);
   // T4: click-outside closes the notifications dropdown (document listener — robust against the topbar's backdrop-filter).
@@ -1116,6 +1134,12 @@ const coContacts = useMemo(() => companyOdooData.contacts, [companyOdooData]);
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
   }, [notifOpen]);
+  useEffect(() => {
+    if (!globalSearchOpen) return;
+    const onDown = (e) => { if (!e.target.closest || !e.target.closest(".top-search-wrap")) setGlobalSearchOpen(false); };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [globalSearchOpen]);
   // T1: Progress is merged into Kozman Insights — redirect any old "progress" navigation to the Delivery tab.
   useEffect(() => {
     if (activePage === "progress") { setActivePage("insights"); setInsightsTab("delivery"); }
@@ -2753,7 +2777,7 @@ const activeScopedTasks = useMemo(() => (scopedOdooTasks.filter(isActiveOdooTask
 
   return (
     <ActionsContext.Provider value={actions}>
-    <div className="app-shell">
+    <div className={`app-shell${sidebarCollapsed ? " sidebar-collapsed" : ""}${justSignedIn ? " intro-reveal" : ""}`}>
       {/* LOCAL-DEV-ONLY persona switcher — preview any role's dashboard so role-gated surfaces can be
           eyeballed. Guarded by DEV_PERSONA (dev build AND localhost). It does NOT compile out of this
           project's builds — `.env` sets NODE_ENV=development, so `vite build` emits a dev bundle and the
@@ -2858,139 +2882,158 @@ const activeScopedTasks = useMemo(() => (scopedOdooTasks.filter(isActiveOdooTask
       </div>
       <aside className="sidebar">
         <div className="logoBanner">
-          <KozmanLogo brandName={activeBrand} />
+          {sidebarCollapsed ? (
+            <div className="kozmanLogo kozmanLogo--mini" title={activeBrand} aria-label={activeBrand}>
+              <span>{String(activeBrand || "K").charAt(0).toUpperCase()}</span>
+            </div>
+          ) : (
+            <KozmanLogo brandName={activeBrand} />
+          )}
         </div>
         {isClientRole ? (
-          <nav>
-            {visibleNavItems.map((item) => {
-              const Icon = item.icon;
+          <nav className="sidebar-nav">
+            <div className="nav-group">
+              {!sidebarCollapsed && <div className="nav-group-label">Portal</div>}
+              <div className="nav-tree">
+                {visibleNavItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button className={activePage === item.page ? "nav-item active" : "nav-item"} key={item.label} title={sidebarCollapsed ? item.label : undefined} onClick={() => setActivePage(item.page)}>
+                      <Icon size={17} />{!sidebarCollapsed && <span>{item.label}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </nav>
+        ) : (
+          <nav className="sidebar-nav">
+            {[
+              { label: "Main", pages: ["dashboard", CRM_PAGE_KEY, "projects", "closings"] },
+              { label: "Intelligence", pages: ["insights", "ai", "email", "todo"] },
+              { label: "Admin", pages: ["contacts", "portal", "org", "support", "settings"] },
+            ].map((group) => {
+              const items = group.pages
+                .filter((p) => canAccessPage(currentUser, p))
+                .map((p) => brandedPageMeta[p])
+                .filter(Boolean);
+              if (!items.length) return null;
               return (
-                <button className={activePage === item.page ? "nav-item active" : "nav-item"} key={item.label} onClick={() => setActivePage(item.page)}>
-                  <Icon size={18} />{item.label}
-                </button>
+                <div className="nav-group" key={group.label}>
+                  {!sidebarCollapsed && <div className="nav-group-label">{group.label}</div>}
+                  <div className="nav-tree">
+                    {items.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <button
+                          type="button"
+                          className={activePage === item.page ? "nav-item active" : "nav-item"}
+                          key={item.page}
+                          title={sidebarCollapsed ? item.label : undefined}
+                          onClick={() => { setActivePage(item.page); setAppMenuOpen(false); }}
+                        >
+                          {Icon && <Icon size={17} />}
+                          {!sidebarCollapsed && <span>{item.label}</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               );
             })}
           </nav>
-        ) : (
-          <nav>
-            <button className={activePage === "dashboard" ? "nav-item active" : "nav-item"} onClick={() => { setActivePage("dashboard"); setAppMenuOpen(false); }}><LayoutDashboard size={18} />Executive</button>
-            <div className="nav-appswitch">
-              <button type="button" className={`nav-appswitch-btn${appMenuOpen ? " open" : ""}`} onClick={() => setAppMenuOpen((v) => !v)} title="Switch app">
-                {activeApp ? <activeApp.icon size={16} /> : <LayoutGrid size={16} />}
-                <span>{activeApp ? activeApp.label : "All apps"}</span>
-                <ChevronDown size={14} style={{ marginLeft: "auto" }} />
-              </button>
-              {appMenuOpen && (
-                <div className="app-grid-pop">
-                  {visibleApps.map((app) => {
-                    const Icon = app.icon;
-                    return (
-                      <button type="button" className={`app-grid-tile${activeApp && activeApp.id === app.id ? " on" : ""}`} key={app.id} onClick={() => openApp(app)}>
-                        <Icon size={20} /><span>{app.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-            <div className="nav-apppages">
-              {activeApp
-                ? (activeApp.groups
-                    ? activeApp.groups.map((g) => (
-                        <div className="nav-group" key={g.label}>
-                          <div className="nav-group-label">{g.label}</div>
-                          {g.pages.map((p) => { const M = brandedPageMeta[p] || {}; const Icon = M.icon; return (
-                            <button className={activePage === p ? "nav-item active" : "nav-item"} key={p} onClick={() => setActivePage(p)}>{Icon && <Icon size={18} />}{M.label || p}</button>
-                          ); })}
-                        </div>
-                      ))
-                    // Ticket 1908: an app whose one page shares its name (CRM) is named once, by the switcher above.
-                    : activeApp.pages.filter((p) => !(activeApp.pages.length === 1 && (brandedPageMeta[p] || {}).label === activeApp.label)).map((p) => { const M = brandedPageMeta[p] || {}; const Icon = M.icon; return (
-                        <button className={activePage === p ? "nav-item active" : "nav-item"} key={p} onClick={() => setActivePage(p)}>{Icon && <Icon size={18} />}{M.label || p}</button>
-                      ); }))
-                : visibleApps.map((app) => { const Icon = app.icon; return (
-                    <button className="nav-item" key={app.id} onClick={() => openApp(app)}><Icon size={18} />{app.label}</button>
-                  ); })}
-            </div>
-          </nav>
         )}
-        <div className="sidebar-powered">Powered by CogneraX</div>
+        <div className="sidebar-footer">
+          {!sidebarCollapsed && <div className="sidebar-powered">Powered by CogneraX</div>}
+          <button
+            type="button"
+            className="sidebar-collapse-btn"
+            onClick={toggleSidebar}
+            aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {sidebarCollapsed ? <PanelLeftOpen size={17} /> : <><PanelLeftClose size={17} /><span>Collapse</span></>}
+          </button>
+        </div>
       </aside>
 
       <main className="main">
         <header className="topbar">
-          <div>
-            <p className="eyebrow">
-              {activeApp && <span className="topcrumb">{activeApp.label}<ChevronRight size={11} /></span>}
-              {activePage === "ai"
-                ? `${activeBrand} AI workspace`
-                : activePage === "settings"
-                  ? "Access control"
-                  : activePage === "org"
-                  ? "People"
-                  : activePage === CRM_PAGE_KEY
-                    ? CRM_LABELS.eyebrow
-                  : activePage === "insights"
-                    ? "Analytics"
-                  : activePage === "projects"
-                    ? "Project management"
-                  : activePage === "progress"
-                    ? "Delivery progress"
-                  : activePage === "contacts"
-                    ? "Client directory"
-                  : activePage === "portal"
-                    ? "Client portal"
-                  : activePage === "recurring"
-                    ? "Recurring work calendar"
-                  : activePage === "email"
-                    ? "Email center"
-                  : activePage === "todo"
-                    ? "Personal task list"
-                  : activePage === "support"
-                    ? "Employee support"
-                  : activePage === "closings"
-                    ? "Monthly closings"
-                    : currentUser.roleKey === "ceo"
-                      ? "Executive overview"
-                      : currentUser.roleKey === "coo"
-                        ? "Operations overview"
-                        : currentUser.roleKey === "cfo"
-                          ? "Financial overview"
-                          : currentUser.roleKey === "hr_head"
-                            ? "HR & Client overview"
-                            : "Consultancy operations"}
-            </p>
-            <h1>
-              {activePage === "ai"
-                ? `${activeBrand} AI chat`
-                : activePage === "settings"
-                  ? "Settings"
-                  : activePage === "org"
-                  ? "Org & Teams"
-                  : activePage === CRM_PAGE_KEY
-                    ? CRM_LABELS.title
-                  : activePage === "insights"
-                    ? `${activeBrand} Insights`
-                  : activePage === "projects"
-                    ? "Project Management"
-                  : activePage === "progress"
-                    ? "Progress & Insights"
-                  : activePage === "contacts"
-                    ? "Client Contacts"
-                  : activePage === "portal"
-                    ? "My Portal"
-                  : activePage === "recurring"
-                    ? "Recurring Tasks"
-                  : activePage === "email"
-                    ? "Email Center"
-                  : activePage === "todo"
-                    ? "Personal To-Do"
-                  : activePage === "support"
-                    ? "Support Center"
-                  : activePage === "closings"
-                    ? "Closings"
-                    : "Dashboard"}
-            </h1>
+          <div className="topbar-title-wrap">
+            {activePage === "dashboard" ? (
+              <>
+                <h1>Welcome back, {currentUser.name.split(" ")[0]}</h1>
+                <p className="eyebrow">
+                  {activeBrand} Workspace · {odooStatus.connected ? "Odoo Live" : "Local Workspace"}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="eyebrow">
+                  {activeApp && <span className="topcrumb">{activeApp.label}<ChevronRight size={11} /></span>}
+                  {activePage === "ai"
+                    ? `${activeBrand} AI workspace`
+                    : activePage === "settings"
+                      ? "Access control"
+                      : activePage === "org"
+                      ? "People"
+                      : activePage === CRM_PAGE_KEY
+                        ? CRM_LABELS.eyebrow
+                      : activePage === "insights"
+                        ? "Analytics"
+                      : activePage === "projects"
+                        ? "Project management"
+                      : activePage === "progress"
+                        ? "Delivery progress"
+                      : activePage === "contacts"
+                        ? "Client directory"
+                      : activePage === "portal"
+                        ? "Client portal"
+                      : activePage === "recurring"
+                        ? "Recurring work calendar"
+                      : activePage === "email"
+                        ? "Email center"
+                      : activePage === "todo"
+                        ? "Personal task list"
+                      : activePage === "support"
+                        ? "Employee support"
+                      : activePage === "closings"
+                        ? "Monthly closings"
+                        : "Consultancy operations"}
+                </p>
+                <h1>
+                  {activePage === "ai"
+                    ? `${activeBrand} AI chat`
+                    : activePage === "settings"
+                      ? "Settings"
+                      : activePage === "org"
+                      ? "Org & Teams"
+                      : activePage === CRM_PAGE_KEY
+                        ? CRM_LABELS.title
+                      : activePage === "insights"
+                        ? `${activeBrand} Insights`
+                      : activePage === "projects"
+                        ? "Project Management"
+                      : activePage === "progress"
+                        ? "Progress & Insights"
+                      : activePage === "contacts"
+                        ? "Client Contacts"
+                      : activePage === "portal"
+                        ? "My Portal"
+                      : activePage === "recurring"
+                        ? "Recurring Tasks"
+                      : activePage === "email"
+                        ? "Email Center"
+                      : activePage === "todo"
+                        ? "Personal To-Do"
+                      : activePage === "support"
+                        ? "Support Center"
+                      : activePage === "closings"
+                        ? "Closings"
+                        : "Dashboard"}
+                </h1>
+              </>
+            )}
           </div>
           <div className="top-actions">
             {switchableCompanies.length > 1 ? (
@@ -3002,14 +3045,77 @@ const activeScopedTasks = useMemo(() => (scopedOdooTasks.filter(isActiveOdooTask
             ) : switchableCompanies.length === 1 ? (
               <div className="company-switcher single" title="You have access to one company"><button type="button" className="active" disabled>{switchableCompanies[0].name}</button></div>
             ) : null}
-            <div className="rbac-switcher">
-              <span className="signed-in-as">Signed in as <strong>{currentUser.name}</strong> — {currentUser.role}</span>
-              <button type="button" className="logout-btn" onClick={onLogout}>Log out</button>
+            <div className="odoo-sync-pill" title={odooStatus.connected ? "Connected to Odoo" : "Odoo not connected"}>
+              <span className={`odoo-sync-dot${odooStatus.connected ? " live" : ""}`} aria-hidden="true" />
+              <span>{odooStatus.checking ? "Checking Odoo…" : (odooStatus.connected ? "Odoo Synced" : "Odoo Offline")}</span>
             </div>
-            <button type="button" className="theme-toggle" aria-pressed={theme === "light"} aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`} title={`Switch to ${theme === "light" ? "dark" : "light"} mode`} onClick={toggleTheme}>
-              <Sun size={18} className="tt-ico tt-sun" aria-hidden="true" />
-              <Moon size={18} className="tt-ico tt-moon" aria-hidden="true" />
+            <button type="button" className="primary-action top-refresh-btn" onClick={loadOdooData} disabled={odooLoading}>
+              <RefreshCw size={14} className={odooLoading ? "spin" : undefined} />
+              <span>{odooLoading ? "Syncing…" : "Refresh Odoo"}</span>
             </button>
+            <div className="top-search-wrap">
+              <div className="top-search-box">
+                <Search size={14} className="top-search-ico" aria-hidden="true" />
+                <input
+                  type="search"
+                  value={globalSearch}
+                  onFocus={() => setGlobalSearchOpen(true)}
+                  onChange={(e) => { setGlobalSearch(e.target.value); setGlobalSearchOpen(true); }}
+                  placeholder="Search projects, tasks, clients..."
+                  aria-label="Search projects, tasks, clients"
+                />
+              </div>
+              {globalSearchOpen && globalSearch.trim().length > 0 && (() => {
+                const q = globalSearch.trim().toLowerCase();
+                const matchedProjects = projectsWithTasks.filter((p) => `${p.name || ""} ${p.partner || ""}`.toLowerCase().includes(q)).slice(0, 4);
+                const matchedTasks = activeScopedTasks.filter((t) => `${t.name || ""} ${t.project || ""}`.toLowerCase().includes(q)).slice(0, 4);
+                const matchedContacts = companyClientContacts.filter((c) => `${c.name || ""} ${c.email || ""} ${c.companyName || ""}`.toLowerCase().includes(q)).slice(0, 3);
+                const empty = !matchedProjects.length && !matchedTasks.length && !matchedContacts.length;
+                return (
+                  <div className="top-search-pop">
+                    {empty ? (
+                      <div className="top-search-empty">No matches for “{globalSearch.trim()}”.</div>
+                    ) : (
+                      <>
+                        {matchedProjects.length > 0 && (
+                          <div className="top-search-sec">
+                            <div className="top-search-label">Projects</div>
+                            {matchedProjects.map((p) => (
+                              <button type="button" className="top-search-row" key={`p-${p.id}`} onClick={() => { setActivePage("projects"); setSelectedClientName(p.partner || p.name || ""); setGlobalSearchOpen(false); }}>
+                                <strong>{p.name}</strong>
+                                <span>{p.partner || `${p.totalTasks} tasks`}</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                        {matchedTasks.length > 0 && (
+                          <div className="top-search-sec">
+                            <div className="top-search-label">Tasks</div>
+                            {matchedTasks.map((t) => (
+                              <button type="button" className="top-search-row" key={`t-${t.id}`} onClick={() => { setSelectedTask(t); setGlobalSearchOpen(false); }}>
+                                <strong>{t.name}</strong>
+                                <span>{t.project || "No project"}</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                        {matchedContacts.length > 0 && (
+                          <div className="top-search-sec">
+                            <div className="top-search-label">Clients</div>
+                            {matchedContacts.map((c, idx) => (
+                              <button type="button" className="top-search-row" key={`c-${c.id || idx}`} onClick={() => { setActivePage("contacts"); setContactSearch(c.name || c.email || ""); setGlobalSearchOpen(false); }}>
+                                <strong>{c.name}</strong>
+                                <span>{c.email || c.companyName || ""}</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                );
+              })()}
+            </div>
             {currentUser.roleKey !== "client" && (() => {
               const visibleNotifs = notifications.filter(notifPrefAllows);
               const visibleUnread = visibleNotifs.filter((n) => !n.read).length;
@@ -3051,6 +3157,17 @@ const activeScopedTasks = useMemo(() => (scopedOdooTasks.filter(isActiveOdooTask
               </div>
               );
               })()}
+            <button type="button" className="theme-toggle" aria-pressed={theme === "light"} aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`} title={`Switch to ${theme === "light" ? "dark" : "light"} mode`} onClick={toggleTheme}>
+              <Sun size={18} className="tt-ico tt-sun" aria-hidden="true" />
+              <Moon size={18} className="tt-ico tt-moon" aria-hidden="true" />
+            </button>
+            <div className="rbac-switcher" title={`${currentUser.name} — ${currentUser.role}`}>
+              <span className="top-avatar" aria-hidden="true">{chatInitials(currentUser.name)}</span>
+              <span className="signed-in-as"><strong>{currentUser.name}</strong><small>{currentUser.role}</small></span>
+              <button type="button" className="logout-btn" onClick={onLogout} title="Log out" aria-label="Log out">
+                <LogOut size={14} aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </header>
 
@@ -3269,7 +3386,7 @@ const activeScopedTasks = useMemo(() => (scopedOdooTasks.filter(isActiveOdooTask
           </div>
         )}
 
-        {activePage === "dashboard" && <DashboardView activeScopedTasks={activeScopedTasks} clientProgressGroups={clientProgressGroups} coContacts={coContacts} coInvoices={coInvoices} displayedEmailItems={displayedEmailItems} editedOdooTasks={editedOdooTasks} projectsWithTasks={projectsWithTasks} scopedOdooTasks={scopedOdooTasks} visibleApps={visibleApps} pageMeta={brandedPageMeta} brandName={activeBrand} dashCards={roleAwareDashCards} dashDrill={dashDrill} dashEdit={canViewUnassignedMetrics && dashEdit} dashPanels={dashPanels} dashPicker={dashPicker} emailItems={emailItems} odooData={companyOdooData} odooLoading={odooLoading} pendingApprovals={companyPendingApprovals} quickTaskForm={quickTaskForm} selectedProjectId={selectedProjectId} setActivePage={setActivePage} setDashDrill={setDashDrill} setDashEdit={setDashEdit} setDashPicker={setDashPicker} setQuickTaskForm={setQuickTaskForm} setSelectedEmail={setSelectedEmail} setSelectedProjectId={setSelectedProjectId} setSelectedTask={setSelectedTask} canCustomizeKpis={canCustomizeKpis && canViewUnassignedMetrics} canViewFinancialCharts={canViewFinancialCharts} isEmployeeDashboard={isEmployeeDashboard} currentAccountId={currentUser.accountId || currentUser.id} currentUserName={currentUser.name} roleKey={currentUser.roleKey} />}
+        {activePage === "dashboard" && <DashboardView activeScopedTasks={activeScopedTasks} clientProgressGroups={clientProgressGroups} coContacts={coContacts} coInvoices={coInvoices} displayedEmailItems={displayedEmailItems} editedOdooTasks={editedOdooTasks} projectsWithTasks={projectsWithTasks} scopedOdooTasks={scopedOdooTasks} visibleApps={visibleApps} pageMeta={brandedPageMeta} brandName={activeBrand} dashCards={roleAwareDashCards} dashDrill={dashDrill} dashEdit={canViewUnassignedMetrics && dashEdit} dashPanels={dashPanels} dashPicker={dashPicker} emailItems={emailItems} odooData={companyOdooData} odooLoading={odooLoading} pendingApprovals={companyPendingApprovals} quickTaskForm={quickTaskForm} selectedProjectId={selectedProjectId} setActivePage={setActivePage} setDashDrill={setDashDrill} setDashEdit={setDashEdit} setDashPicker={setDashPicker} setQuickTaskForm={setQuickTaskForm} setSelectedEmail={setSelectedEmail} setSelectedProjectId={setSelectedProjectId} setSelectedTask={setSelectedTask} canCustomizeKpis={canCustomizeKpis && canViewUnassignedMetrics} canViewFinancialCharts={canViewFinancialCharts} isEmployeeDashboard={isEmployeeDashboard} currentAccountId={currentUser.accountId || currentUser.id} currentUserName={currentUser.name} roleKey={currentUser.roleKey} aiMessages={messages} chatInput={chatInput} setChatInput={setChatInput} chatBusy={chatBusy} />}
 
         {activePage === "projects" && <ProjectsView projectsWithTasks={projectsWithTasks} editedOdooTasks={editedOdooTasks} odooData={companyOdooData} odooError={odooError} odooLoading={odooLoading} namedTemplates={namedTemplates} pendingApprovals={companyPendingApprovals} tplModal={tplModal} setTplModal={setTplModal} clientSearch={clientSearch} setClientSearch={setClientSearch} selectedClientName={selectedClientName} setSelectedClientName={setSelectedClientName} projectServiceTab={projectServiceTab} setProjectServiceTab={setProjectServiceTab} teamAssignDraft={teamAssignDraft} setTeamAssignDraft={setTeamAssignDraft} teamAssignBusy={teamAssignBusy} bulkSel={bulkSel} setBulkSel={setBulkSel} bulkBusy={bulkBusy} setSelectedTask={setSelectedTask} canAdminEditTasks={canAdminEditTasks} canApproveCompletion={canApproveCompletion} canAssignEmployees={canAssignEmployees} canCompleteTasks={canCompleteTasks} currentUserName={currentUser.name} currentUserOdooId={currentUser.odooId} currentUserRoleKey={currentUser.roleKey} />}
 
